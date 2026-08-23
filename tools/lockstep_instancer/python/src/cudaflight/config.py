@@ -214,8 +214,16 @@ def render_eeprom(
             f"firmware is {fw['release']}. Use the cudaflight wheel built on "
             f"the dump's base commit — or re-flash the drone and re-dump.")
     dump_rev = header["rev"]
-    for what, fw_rev in (("firmware rev", fw["rev"]),
-                         ("wheel base", _wheel_base_rev())):
+    # The booted firmware's own revision is the build identity (baked at
+    # build time via REVISION=). The wheel-metadata base is only a fallback
+    # for libs that cannot self-report (dirty-tree dev builds): selecting a
+    # per-run lib from another base (CPUFLIGHT_LIB, cudaflight.bases) is
+    # legal, so the installed wheel's version must not veto a lib that
+    # proves its own identity.
+    checks = [("firmware rev", fw["rev"])]
+    if fw["rev"] in (None, "norevision"):
+        checks.append(("wheel base", _wheel_base_rev()))
+    for what, fw_rev in checks:
         if fw_rev is None or "norevision" in (dump_rev, fw_rev):
             continue
         n = min(len(dump_rev), len(fw_rev))

@@ -39,7 +39,7 @@ done
 BASE=$(git rev-parse --verify "$BASE_REF^{commit}")
 SHORT=$(git rev-parse --short=8 "$BASE")
 REV9=$(git rev-parse --short=9 "$BASE")
-BASEVER=0.5.0
+BASEVER=0.6.0
 VERSION="$BASEVER+bf.$SHORT"
 # nearest BETAFLIGHT tag under master = the base the fork delta is diffed
 # against; cudaflight release tags (cudaflight-v*) are not tree anchors
